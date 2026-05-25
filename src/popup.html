@@ -1,0 +1,357 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Focus</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      width: 360px;
+      background: #fff;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .user-btn {
+      border: none;
+      background: none;
+      color: #6b7280;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .container {
+      padding: 16px;
+    }
+
+    /* AUTH */
+    #authPanel {
+      display: none;
+    }
+
+    #authPanel.show {
+      display: block;
+    }
+
+    #authPanel h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      background: #111827;
+      color: white;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .primary-btn:hover {
+      background: black;
+    }
+
+    .toggle-auth {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .toggle-auth button {
+      border: none;
+      background: none;
+      color: #111827;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 13px;
+    }
+
+    .error {
+      display: none;
+      color: #dc2626;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    /* DASHBOARD */
+    #dashboard {
+      display: none;
+    }
+
+    #dashboard.show {
+      display: block;
+    }
+
+    .score-card {
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    #score {
+      font-size: 52px;
+      font-weight: 700;
+    }
+
+    .score-label {
+      color: #6b7280;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-item {
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .button-group button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      background: #f3f4f6;
+    }
+
+    .button-group .primary {
+      background: #111827;
+      color: white;
+      border: none;
+    }
+
+    .sync-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .sync-dot.synced { background: #22c55e; }
+    .sync-dot.syncing { background: #f59e0b; animation: pulse 1s infinite; }
+    .sync-dot.error { background: #ef4444; }
+
+    @keyframes pulse {
+      50% { opacity: 0.4; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <div class="logo">Focus</div>
+    <button class="user-btn" id="userBtn">
+      Not signed in
+    </button>
+  </div>
+
+  <div class="container">
+
+    <!-- AUTH PANEL -->
+    <div id="authPanel" class="show">
+
+      <h2>Welcome to Focus</h2>
+
+      <p class="subtitle">
+        Real-time cognitive sensing for concentration
+      </p>
+
+      <div id="authError" class="error"></div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+
+        <input
+          type="email"
+          id="email"
+          placeholder="Email"
+        />
+
+        <input
+          type="password"
+          id="password"
+          placeholder="Password"
+        />
+
+        <button
+          id="loginBtn"
+          class="primary-btn"
+        >
+          Sign In
+        </button>
+
+        <div class="toggle-auth">
+          Don't have an account?
+
+          <button id="switchToSignup">
+            Sign Up
+          </button>
+        </div>
+      </div>
+
+      <!-- SIGNUP -->
+      <div
+        id="signupForm"
+        style="display:none;"
+      >
+
+        <input
+          type="email"
+          id="signupEmail"
+          placeholder="Email"
+        />
+
+        <input
+          type="password"
+          id="signupPassword"
+          placeholder="Password (min 6 chars)"
+        />
+
+        <button
+          id="signupBtn"
+          class="primary-btn"
+        >
+          Create Account
+        </button>
+
+        <div class="toggle-auth">
+          Already have an account?
+
+          <button id="switchToLogin">
+            Sign In
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+
+      <div class="sync-row">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncStatus">Local only</span>
+      </div>
+
+      <div class="score-card">
+        <div id="score">--</div>
+        <div class="score-label">
+          Focus Score
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-item">
+          <div
+            class="stat-value"
+            id="focusTime"
+          >
+            --
+          </div>
+          <div class="stat-label">
+            Session Minutes
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <div
+            class="stat-value"
+            id="tabSwitches"
+          >
+            --
+          </div>
+          <div class="stat-label">
+            Tab Switches
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button id="refreshBtn">Refresh</button>
+        <button id="syncBtn">Sync</button>
+        <button class="primary" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORTANT -->
+  <script
+    type="module"
+    src="./popup.js"
+  ></script>
+
+</body>
+</html>

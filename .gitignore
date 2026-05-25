@@ -1,0 +1,8 @@
+node_modules/
+dist/
+focus-extension.zip
+.DS_Store
+*.log
+.env
+.env.local
+src/firebase-config.js

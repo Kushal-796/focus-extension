@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Focus — Cognitive Sensing Layer",
+  "version": "0.1.0",
+  "description": "Real-time cognitive sensing for focus, distractions, and adaptive breaks.",
+  "background": {
+    "service_worker": "src/service_worker.js",
+    "type": "module"
+  },
+  "permissions": ["tabs", "alarms", "storage", "idle", "notifications"],
+  "host_permissions": [
+    "<all_urls>",
+    "https://www.gstatic.com/",
+    "https://*.googleapis.com/*",
+    "https://*.firebaseio.com/*",
+    "https://*.firebaseapp.com/*"
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Focus"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content_script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://*.firebaseio.com https://*.firebaseapp.com https://*.googleapis.com https://*.google.com https://www.gstatic.com/; object-src 'self';"
+  }
+}
