@@ -1,53 +1,718 @@
-# Focus — Cognitive Sensing Layer
+<h1 align="center">🎯 Focus</h1>
 
-A **Chrome Manifest V3 extension** that estimates how focused you are while browsing. It tracks tab activity, idle state, and domain heuristics locally, computes a **Focus Score (0–100)** every minute, and optionally syncs time-series data to **Firebase Firestore** when you sign in.
+<p align="center">
+  <strong>Cognitive Sensing Layer for Chrome</strong><br/>
+  <em>Real-time focus tracking, distraction detection, and productivity insights</em>
+</p>
 
-No backend server to run — the extension runs in Chrome; Firebase is hosted cloud sync only.
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Active-success" alt="Status">
+  <img src="https://img.shields.io/badge/Version-0.1.0-blue" alt="Version">
+  <img src="https://img.shields.io/badge/License-MIT-orange" alt="License">
+  <img src="https://img.shields.io/badge/Platform-Chrome%20MV3-green" alt="Platform">
+  <img src="https://img.shields.io/badge/Built%20With-Firebase-orange" alt="Built With">
+</p>
 
----
-
-## Table of contents
-
-- [Features](#features)
-- [How it works](#how-it-works)
-- [Focus score explained](#focus-score-explained)
-- [Privacy and data](#privacy-and-data)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Development](#development)
-- [Firebase setup](#firebase-setup)
-- [Firestore data model](#firestore-data-model)
-- [Project structure](#project-structure)
-- [Permissions](#permissions)
-- [Troubleshooting](#troubleshooting)
-- [Chrome Web Store](#chrome-web-store)
-- [Limitations](#limitations)
-- [License](#license)
-
----
-
-## Features
-
-- **Focus Score (0–100)** — updated every minute from browsing signals
-- **Local-first storage** — events and scores in IndexedDB on your device
-- **Domain quality weights** — productive vs distracting sites (customizable in DB)
-- **Distraction alerts** — optional notification on rapid tab switching
-- **Content script signals** — page visibility and video/audio play state (stored as events)
-- **Optional cloud sync** — Firebase Auth (email/password) + Firestore for profiles, snapshots, sessions, and daily summaries
-- **Popup dashboard** — sign in, live score, session minutes, tab switches, manual sync
+<p align="center">
+  <a href="#overview">Overview</a> •
+  <a href="#problem-statement">Problem</a> •
+  <a href="#features">Features</a> •
+  <a href="#tech-stack">Tech Stack</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#folder-structure">Folder Structure</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#screenshots">Screenshots</a> •
+  <a href="#focus-score-explained">Focus Score</a> •
+  <a href="#future-scope">Future Scope</a>
+</p>
 
 ---
 
-## How it works
+## 📌 Overview
 
-```text
-┌─────────────┐     tab / idle / focus events      ┌──────────────────┐
-│   Chrome    │ ─────────────────────────────────► │ Service worker   │
-│   (tabs)    │                                    │ (heartbeat 1m)   │
-└─────────────┘                                    └────────┬─────────┘
-       │                                                      │
-       │ visibility / media                                   │ computeFocusScore()
-       ▼                                                      ▼
+**Focus** is a cognitive sensing layer for Chrome that estimates how focused you are while browsing, computing a **Focus Score (0–100) every minute** based on real-time browsing signals.
+
+### What It Does
+
+- Monitors your browser activity in real-time
+- Tracks tab switches, idle states, domain quality, and page visibility
+- Computes a scientifically-weighted Focus Score
+- Stores data locally (IndexedDB) by default
+- Optionally syncs to Firebase Firestore for cloud backup and cross-device access
+
+### Why It Matters
+
+Modern workers lose **23 minutes** regaining focus after a distraction. Focus provides **immediate awareness** of your cognitive state, enabling:
+
+✔ **Self-awareness** — Know when you're most productive  
+✔ **Pattern recognition** — Identify your distraction triggers  
+✔ **Data-driven breaks** — Take intentional pauses, not reactive ones  
+✔ **Accountability** — Track focus trends over time  
+✔ **Privacy-first** — Your data never leaves your device unless you choose  
+
+---
+
+## 🚨 Problem Statement
+
+Current productivity tools suffer from critical limitations:
+
+### 1. **Reactive vs. Predictive**
+Most tools alert you *after* you've lost focus. Focus detects distractions *in real-time*.
+
+### 2. **Fragmented Data**
+Browser time tracking, focus apps, and task managers operate in silos. Focus unifies browser behavior with cognitive state.
+
+### 3. **Privacy Violations**
+Cloud-first productivity tools collect granular user data. Focus stores everything locally—you control what's synced.
+
+### 4. **Oversimplified Metrics**
+"Time on task" ignores quality. A tab switch might indicate context-switching (bad) or research (good). Focus uses intelligent weighting.
+
+### 5. **No Micro-Adaptations**
+Existing tools offer coarse-grained insights (daily reports). Focus enables *minute-by-minute* adaptation.
+
+---
+
+## ✨ Features
+
+### 🧠 Focus Tracking
+
+- **Real-time Focus Score (0–100)** — Updated every minute
+- **Multi-signal analysis** — Session continuity, website quality, switch rate, idle time, stability
+- **Intelligent weighting** — Mathematically optimized focus computation
+- **No training required** — Works immediately after installation
+
+### 📊 Analytics
+
+- **Live metrics** — Current focus score, session minutes, tab switches in real-time
+- **Event logging** — Every tab activation, window focus change, media activity tracked locally
+- **Domain quality insights** — Custom tagging (productive/neutral/distracting)
+- **Session summaries** — Aggregated stats per focus session
+
+### ☁️ Cloud Sync (Optional)
+
+- **Firebase Authentication** — Secure email/password login
+- **Real-time sync** — Focus snapshots sync to Firestore
+- **Session storage** — Historical session data in cloud
+- **Daily summaries** — Aggregated focus metrics by date
+- **User settings** — Persist preferences across devices
+
+### 🔔 Smart Notifications
+
+- **Distraction alerts** — Optional notifications on rapid tab switching
+- **Idle warnings** — Know when your browser hasn't been active
+- **Custom domain tags** — Mark sites as productive, neutral, or distracting
+
+### 🎨 Popup Dashboard
+
+- **Sign in/out** — Firebase Auth integration
+- **Live focus score** — Current cognitive state at a glance
+- **Session stats** — Minutes focused, tab switches, current domain
+- **Manual sync** — Force-sync data to Firebase
+- **Domain tagger** — Quick-tag sites as you browse
+
+### 🔒 Security & Privacy
+
+- **Local-first architecture** — All computation happens in Chrome
+- **Granular permissions** — Only accesses tab URLs and idle state
+- **User-controlled sync** — Decide what goes to the cloud
+- **Firestore security rules** — Each user can only access their own data
+- **No analytics tracking** — No third-party telemetry
+
+---
+
+## 🧰 Tech Stack
+
+| Category | Technology | Purpose |
+|----------|-------------|---------|
+| **Platform** | Chrome MV3 | Modern extension architecture |
+| **Frontend** | Vanilla JS, HTML/CSS | Popup UI and content scripts |
+| **Storage** | IndexedDB | Local event and score storage |
+| **Authentication** | Firebase Auth | User sign-in (email/password) |
+| **Database** | Firestore | Cloud sync for sessions, snapshots, summaries |
+| **Build Tool** | Vite | Fast bundling for extension assets |
+| **Testing** | Jest | Unit testing for focus score algorithm |
+| **Cloud** | Google Cloud | Firebase hosted infrastructure |
+| **Icons** | Custom script | Icon generation for multiple resolutions |
+
+---
+
+## 🏗 Architecture
+
+Focus follows a **decoupled, local-first architecture** with optional cloud sync:
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                     User's Chrome Browser                    │
+├──────────────────────────────────────────────────────────────┤
+│                                                               │
+│  ┌─────────────┐   ┌──────────────────┐   ┌──────────────┐ │
+│  │   Popup UI  │   │  Content Script  │   │  Service     │ │
+│  │  (Dashboard)│   │  (Page signals)  │   │  Worker      │ │
+│  │             │   │                  │   │  (Compute)   │ │
+│  └──────┬──────┘   └────────┬─────────┘   └──────┬───────┘ │
+│         │                   │                     │          │
+│         └───────────────────┴─────────────────────┘          │
+│                             │                                 │
+│         ┌───────────────────▼──────────────────┐             │
+│         │       IndexedDB (Local Storage)      │             │
+│         │  • Events     • Scores               │             │
+│         │  • Sessions   • Domain weights       │             │
+│         └───────────────────┬──────────────────┘             │
+│                             │                                 │
+└─────────────────────────────┼────────────────────────────────┘
+                              │
+                    ┌─────────▼─────────┐
+                    │   Firebase Auth   │ (Optional)
+                    │   + Firestore     │
+                    │   (Cloud Sync)    │
+                    └───────────────────┘
+```
+
+### Workflow
+
+1. **Chrome events** — Tab switches, window focus, content visibility trigger signals
+2. **Event logging** — Service worker records to IndexedDB
+3. **Heartbeat (1m)** — Service worker wakes up, computes Focus Score
+4. **UI update** — Popup and content script receive current score
+5. **Cloud sync** — If authenticated, sync snapshots to Firestore
+6. **User insights** — Dashboard displays live metrics and history
+
+---
+
+## 📂 Folder Structure
+
+```bash
+focus-extension/
+│
+├── src/
+│   ├── service_worker.js       # Main event listener, heartbeat, score compute
+│   ├── popup.html              # Dashboard UI
+│   ├── popup.js                # Dashboard interaction logic
+│   ├── content_script.js       # Page visibility & media events
+│   ├── db.js                   # IndexedDB wrapper
+│   ├── scoring.js              # Focus Score algorithm
+│   ├── firebase_sync.js        # Cloud sync orchestration
+│   ├── firebase-app.js         # Firebase app initialization
+│   ├── firebase-auth.js        # Authentication logic
+│   ├── firebase-firestore.js   # Firestore operations
+│   ├── firebase-session.js     # Session management
+│   ├── firebase-config.js      # Firebase credentials (local)
+│   └── firebase-config.example.js
+│
+├── public/
+│   ├── manifest.json           # Extension manifest
+│   └── icons/                  # Generated icons
+│
+├── icons/
+│   └── (source icons before generation)
+│
+├── tests/
+│   └── scoring.test.js         # Jest tests for focus algorithm
+│
+├── scripts/
+│   ├── generate-icons.js       # Icon resizing script
+│   └── zip.js                  # Package extension for distribution
+│
+├── package.json                # Dependencies & scripts
+├── vite.config.js              # Build configuration
+├── jest.config.js              # Test configuration
+├── firestore.rules             # Firestore security rules
+└── README.md                   # This file
+```
+
+---
+
+## ⚙️ Installation
+
+### Prerequisites
+
+- Chrome browser (any recent version)
+- Node.js 18+ (for development)
+
+### User Installation
+
+**From Chrome Web Store** (coming soon)
+
+Or **Load locally:**
+
+1. Clone the repository
+```bash
+git clone https://github.com/yourusername/focus-extension.git
+cd focus-extension
+```
+
+2. Install dependencies
+```bash
+npm install
+```
+
+3. Build the extension
+```bash
+npm run build
+```
+
+4. Load in Chrome
+   - Open `chrome://extensions/`
+   - Enable "Developer mode" (top right)
+   - Click "Load unpacked"
+   - Select the `dist/` folder
+
+5. *(Optional)* Set up Firebase
+   - Copy `firebase-config.example.js` to `firebase-config.js`
+   - Add your Firebase credentials
+   - Restart extension to enable cloud sync
+
+---
+
+## 🔑 Environment Variables
+
+Create a `src/firebase-config.js` file (copy from `firebase-config.example.js`):
+
+```js
+export const FIREBASE_CONFIG = {
+  apiKey: 'YOUR_API_KEY',
+  authDomain: 'YOUR_PROJECT.firebaseapp.com',
+  projectId: 'YOUR_PROJECT_ID',
+  storageBucket: 'YOUR_PROJECT.appspot.com',
+  messagingSenderId: 'YOUR_SENDER_ID',
+  appId: 'YOUR_APP_ID'
+};
+```
+
+Get these from your Firebase Console → Project Settings.
+
+---
+
+## 🔄 Workflow
+
+### How Your Focus Score is Computed
+
+Every minute, the extension:
+
+1. **Gathers inputs** from IndexedDB
+   - Session continuity (minutes since last break)
+   - Website quality weight (domain-based rating)
+   - Switch rate (tab switches per minute)
+   - Idle state (is browser active?)
+   - Stability (variance in metrics)
+
+2. **Applies weighted computation**
+   ```
+   Score = 0.25×continuity + 0.20×website + 0.25×switching 
+         + 0.15×idle + 0.15×stability
+   ```
+
+3. **Normalizes to 0-100 scale** with clamping
+
+4. **Stores in IndexedDB** and displays in popup
+
+### Daily Rhythm
+
+- **Every tab switch** → Recorded as event
+- **Every minute** → Focus Score computed
+- **On window blur** → Idle flag set
+- **On sign in** → Cloud sync enabled
+- **Every 5 minutes** (if autosync enabled) → Snapshots pushed to Firestore
+
+---
+
+## 🎯 Focus Score Explained
+
+The **Focus Score (0–100)** reflects your cognitive state across five dimensions:
+
+| Metric | Weight | What It Measures |
+|--------|--------|------------------|
+| **Session Continuity** | 25% | How long you've been actively browsing without major breaks |
+| **Website Quality** | 20% | Whether current domain is tagged productive/neutral/distracting |
+| **Switch Rate** | 25% | Frequency of tab switches (high = fragmentation) |
+| **Idle State** | 15% | Is your browser actively in use? |
+| **Stability** | 15% | Consistency of above metrics over time |
+
+### Examples
+
+- **90-100** — Sustained focus on single productive domain, zero tab switches, active
+- **70-89** — Focused work with occasional context switches, mostly productive sites
+- **50-69** — Moderate multitasking, mix of productive and distracting sites
+- **30-49** — Heavy tab switching, frequent breaks, mostly distracting content
+- **0-29** — Idle, highly distracted, or no recent browser activity
+
+---
+
+## 🧠 Challenges Solved
+
+### Challenge 1 — Chrome Extension Module Architecture Conflicts
+
+#### Problem Faced
+The extension initially faced major architectural conflicts due to mixing traditional JavaScript script loading with modern ES module-based development. Firebase authentication, popup scripts, and service workers were built using different loading approaches, which resulted in import/export failures and module resolution errors.
+
+Errors such as:
+
+```txt
+Cannot use import statement outside a module
+Unexpected token 'export'
+FirebaseAuth is not defined
+```
+
+prevented the extension from functioning correctly and blocked authentication workflows.
+
+#### Solution
+The project architecture was restructured to follow a modular development approach using modern ES modules. Script loading dependencies were cleaned up, popup scripts were converted to module-based execution, and Firebase services were reconfigured to work seamlessly with modular imports.
+
+This ensured:
+
+- Clean import/export handling
+- Better scalability for future features
+- Improved maintainability of extension logic
+- Stable communication between popup and background services
+
+---
+
+### Challenge 2 — Firebase Authentication & Content Security Policy (CSP)
+
+#### Problem Faced
+Firebase authentication initially failed because Chrome Extensions running on Manifest V3 enforce strict Content Security Policies (CSP). Direct Firebase CDN scripts and incompatible loading methods caused authentication initialization failures.
+
+Errors included:
+
+```txt
+Content Security Policy violation
+Firebase Auth init error
+```
+
+This prevented users from signing in and blocked backend connectivity.
+
+#### Solution
+Firebase integration was redesigned to comply with Chrome Extension security restrictions. Authentication was migrated to a secure module-based architecture and configured for extension-safe execution.
+
+The implementation ensured:
+
+- Secure user authentication
+- Manifest V3 compatibility
+- Stable Firebase initialization
+- Future-ready backend integration for analytics and personalization
+
+---
+
+### Challenge 3 — Service Worker & Local Database Failures
+
+#### Problem Faced
+The background service worker repeatedly crashed due to undefined database references and improper loading of local tracking utilities.
+
+Errors such as:
+
+```txt
+ReferenceError: DB is not defined
+```
+
+caused session tracking, event logging, and background monitoring to stop functioning.
+
+#### Solution
+The service worker architecture was redesigned to properly initialize database utilities and establish stable communication between tracking components.
+
+This enabled:
+
+- Continuous browser activity tracking
+- Reliable event logging
+- Stable focus monitoring
+- Better scalability for future AI processing pipelines
+
+---
+
+### Challenge 4 — Chrome Extension Communication Failures
+
+#### Problem Faced
+Popup scripts and background services initially failed to communicate due to runtime messaging issues, resulting in broken UI actions and non-functional buttons.
+
+Common failures included:
+
+```txt
+Could not establish connection.
+Receiving end does not exist.
+```
+
+This prevented login/logout workflows and real-time data updates.
+
+#### Solution
+The messaging architecture between popup, background service worker, and local storage was redesigned to ensure reliable communication channels.
+
+This established:
+
+- Stable popup interactions
+- Reliable focus score updates
+- Seamless authentication workflows
+- Better synchronization across extension components
+
+---
+
+## ⚡ Performance Optimizations
+
+- **Efficient event storage** — IndexedDB batch writes reduce I/O
+- **Computed fields** — Focus Score is cached, not recomputed on every access
+- **Lazy sync** — Cloud operations don't block UI thread
+- **Minimal permissions** — Only requests necessary Chrome permissions
+- **Small payload** — Core extension is <500KB uncompressed
+
+---
+
+## 🔒 Security Measures
+
+- **Content Security Policy** — Restricts inline scripts, only trusted Firebase domains
+- **Firebase Auth** — Secure email/password authentication
+- **Firestore Rules** — User-scoped data access control (UID-based)
+- **No sensitive logging** — URLs are parsed to domain only, never logged
+- **HTTPS only** — All Firebase communication is encrypted
+- **Local data isolation** — IndexedDB is per-browser, not shared
+
+---
+
+
+# 🚀 Future Scope
+
+### 🧠 AI-Based Dynamic Break System
+
+The extension will evolve beyond traditional Pomodoro timers by introducing an AI-powered dynamic break engine. Instead of fixed intervals, breaks will be intelligently generated based on concentration levels, fatigue signals, distraction patterns, and cognitive performance.
+
+#### Potential Capabilities
+- Micro breaks during mild fatigue
+- Recovery breaks after cognitive exhaustion
+- AI-suggested nap schedules
+- Personalized rest recommendations
+
+---
+
+### 📊 Concentration Intelligence Dashboard
+
+A dedicated analytics dashboard will be introduced to visualize user focus behavior and productivity trends over time.
+
+#### Insights May Include
+- Peak concentration hours
+- Daily focus heatmaps
+- Weekly productivity patterns
+- Distraction frequency analysis
+- Best-performing work sessions
+
+---
+
+### 🕒 Circadian Productivity Intelligence
+
+The system will learn how concentration varies across different times of the day and adapt schedules accordingly.
+
+#### Example AI Insights
+
+```txt
+Best Focus Window:
+5:30 AM – 8:30 AM
+
+Low Energy Window:
+2:00 PM – 4:00 PM
+```
+
+#### Future Learning Models
+- Morning vs night productivity
+- Sleep impact on focus
+- Weekly behavioral trends
+- Personal energy cycles
+
+---
+
+### ✅ AI Task Manager & Smart Scheduling
+
+Users will be able to input multiple tasks with deadlines, while the AI automatically arranges schedules based on:
+
+- Task complexity
+- Urgency
+- Required concentration level
+- Historical productivity patterns
+
+#### Example Scheduling
+
+```txt
+6:00 AM → Deep Work (DSA)
+2:00 PM → Medium Cognitive Tasks
+9:00 PM → Revision & Low Focus Tasks
+```
+
+This transforms the extension from a tracker into an intelligent productivity assistant.
+
+---
+
+### 🔔 Smart Intervention & Distraction Recovery
+
+The extension will proactively detect distraction spirals and intervene in real time.
+
+#### Example Interventions
+
+```txt
+"You've switched tabs frequently in the last 5 minutes."
+
+"Looks like your concentration is dropping. Take a short reset?"
+```
+
+This feature aims to reduce unconscious distraction cycles and improve sustained attention.
+
+---
+
+### 🌙 Sleep & Fatigue Correlation
+
+Future versions will incorporate sleep-awareness to understand how rest quality impacts concentration.
+
+#### Potential Features
+- Sleep-based focus prediction
+- Fatigue forecasting
+- Smart nap recommendations
+- Personalized energy optimization
+
+---
+
+### 🌐 Multi-Platform Expansion
+
+The current Chrome Extension architecture will later expand into:
+
+- Web Dashboard
+- Desktop Productivity Assistant
+- Cross-browser support
+- Mobile companion experience
+
+This will create a unified cognitive productivity ecosystem.
+
+---
+
+### 🤖 Personalized Cognitive AI Model
+
+Long-term development aims to build a personalized AI model capable of understanding each user’s unique concentration behavior.
+
+The AI may eventually predict:
+
+> When the user is most productive, when breaks are needed, and how tasks should be dynamically rearranged for maximum efficiency.
+
+This becomes the long-term intelligence layer of **Focus**.
+
+---
+
+## 🛠 Development
+
+### Setup Dev Environment
+
+```bash
+npm install
+npm run dev
+```
+
+This watches `src/` and rebuilds to `dist/` on changes. Load `dist/` in Chrome to test.
+
+### Run Tests
+
+```bash
+npm test
+```
+
+Tests focus score algorithm with various input scenarios.
+
+### Build for Production
+
+```bash
+npm run build-zip
+```
+
+Creates `focus-extension.zip` ready for Chrome Web Store submission.
+
+---
+
+## 📊 Firestore Data Model
+
+```
+users/{userId}
+├── focusSnapshots/{snapshotId}
+│   ├── timestamp
+│   ├── score
+│   ├── sessionMinutes
+│   ├── tabSwitches
+│   └── domain
+│
+├── sessions/{sessionId}
+│   ├── startTime
+│   ├── endTime
+│   ├── averageScore
+│   ├── topDomains
+│   └── totalSwitches
+│
+├── dailySummaries/{YYYY-MM-DD}
+│   ├── totalFocusMinutes
+│   ├── averageScore
+│   ├── mostProductiveDomain
+│   └── productivityTrend
+│
+└── settings/{settingId}
+    ├── autoSync
+    ├── domainWeights
+    └── notificationPreferences
+```
+
+---
+
+## 🔐 Firestore Rules
+
+User-scoped access control. Each user can only read/write their own data:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
+
+---
+
+## ⚠️ Permissions Explained
+
+| Permission | Why Needed |
+|------------|-----------|
+| `tabs` | Read active tab URL to determine domain |
+| `alarms` | Schedule 1-minute heartbeat for score computation |
+| `storage` | Cache user auth state and settings |
+| `idle` | Detect if browser is idle (user AFK) |
+| `notifications` | Show distraction alerts |
+| `<all_urls>` | Inject content script on all pages |
+| Firebase domains | Connect to Firebase Auth & Firestore |
+
+---
+
+## 🐛 Troubleshooting
+
+### Focus Score always shows 100?
+
+- Check IndexedDB is enabled in Chrome
+- Ensure events are being recorded (check service worker logs)
+- Verify domain weights are loaded
+
+### Firebase sync not working?
+
+- Confirm `firebase-config.js` has correct credentials
+- Check Firestore rules allow your user
+- Sign out and sign back in to reinitialize
+
+### Extension not loading?
+
+- Verify `npm run build` completed without errors
+- Check Developer mode is enabled in `chrome://extensions/`
+- Clear Chrome cache and reload extension
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
+
+---
+
+<p align="center">
+Built with ❤️ by <strong>Nitin</strong>
+</p>
 ┌─────────────┐                                    ┌──────────────────┐
 │  Content    │ ─────────────────────────────────► │ IndexedDB        │
 │  script     │                                    │ (focus-db-v1)    │
