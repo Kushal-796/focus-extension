@@ -88,22 +88,35 @@ const DB = (() => {
     });
   }
 
-  async function getDomainWeight(domain) {
+  async function getDomainWeightEntry(domain) {
     const idb = await open();
     return new Promise((resolve, reject) => {
       const tx = idb.transaction('domainWeights', 'readonly');
       const os = tx.objectStore('domainWeights');
       const r = os.get(domain);
-      r.onsuccess = () => {
-        const v = r.result;
-        resolve(v ? v.weight : 0);
-      };
+      r.onsuccess = () => resolve(r.result || null);
       r.onerror = e => reject(e);
     });
   }
 
+  async function getDomainWeight(domain) {
+    const entry = await getDomainWeightEntry(domain);
+    return entry ? entry.weight : 0;
+  }
+
   async function setDomainTag(domain, tag) {
     return add('prefs', { type: 'domainTag', domain, tag, ts: Date.now() });
+  }
+
+  async function createSession(session) {
+    const now = Date.now();
+    return add('sessions', { ...session, ts: session.ts || now });
+  }
+
+  async function updateSession(session) {
+    if (!session?.id) throw new Error('updateSession requires session.id');
+    const now = Date.now();
+    return put('sessions', { ...session, ts: session.ts || now });
   }
 
   async function getContinuousActiveMinutes() {
@@ -126,8 +139,11 @@ const DB = (() => {
     getEventsSince,
     setDomainWeight,
     listDomainWeights,
+    getDomainWeightEntry,
     getDomainWeight,
     setDomainTag,
+    createSession,
+    updateSession,
     getContinuousActiveMinutes
   };
 })();

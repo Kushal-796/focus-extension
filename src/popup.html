@@ -206,6 +206,61 @@
     @keyframes pulse {
       50% { opacity: 0.4; }
     }
+
+    /* INSIGHTS */
+    .insights {
+      margin-top: 14px;
+    }
+
+    .insight-section {
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .insight-title {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    .insight-value {
+      font-size: 14px;
+      font-weight: 650;
+      color: #111827;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .insight-subtle {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .insight-list {
+      font-size: 13px;
+      color: #111827;
+      line-height: 1.35;
+      max-height: 54px;
+      overflow: hidden;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(24, 8px);
+      gap: 1px;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
+    .heatmap-cell {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: #e5e7eb;
+    }
   </style>
 </head>
 
@@ -336,6 +391,34 @@
           <div class="stat-label">
             Tab Switches
           </div>
+        </div>
+      </div>
+
+      <div class="insights">
+        <div class="insight-section">
+          <div class="insight-title">Next Focus Window</div>
+          <div class="insight-value" id="bestWindow">--</div>
+        </div>
+
+        <div class="insight-section">
+          <div class="insight-title">Predicted Focus (Now → Next)</div>
+          <div class="insight-value" id="predictedScore">--</div>
+          <div class="insight-subtle" id="predictedNext">Next hour: --</div>
+        </div>
+
+        <div class="insight-section">
+          <div class="insight-title">Suggested Task</div>
+          <div class="insight-value" id="taskSuggestion">--</div>
+        </div>
+
+        <div class="insight-section">
+          <div class="insight-title">Biggest Distractions</div>
+          <div class="insight-list" id="topDistractions">--</div>
+        </div>
+
+        <div class="insight-section">
+          <div class="insight-title">Focus Heatmap (by hour)</div>
+          <div class="heatmap-grid" id="heatmap"></div>
         </div>
       </div>
 
